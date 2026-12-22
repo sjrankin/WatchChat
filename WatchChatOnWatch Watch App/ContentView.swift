@@ -16,6 +16,12 @@ struct ContentView: View
     {
         VStack
         {
+            List(Connector.Received.reversed())
+            {
+                item in
+                Text(item.Message)
+            }
+            .environment(\.defaultMinListRowHeight, 24)
             TextFieldLink(prompt: Text("Message"))
             {
                 Label(SendMe.isEmpty ? "Message" : SendMe,
@@ -23,29 +29,8 @@ struct ContentView: View
             } onSubmit:
             {
                 SubmittedText in
-                print("SubmittedText=\(SubmittedText)")
                 SendMe = SubmittedText
                 SendTextToElsewhere(SubmittedText)
-            }
-            /*
-            TextField("Your message", text: $SendMe)
-                .onSubmit
-            {
-                SendTextToElsewhere(SendMe)
-            }
-             */
-            /*
-            Button("Send")
-            {
-                SendTextToElsewhere(SendMe)
-            }
-            .frame(height: 24)
-             */
-            Divider()
-            List(Connector.Received.reversed())
-            {
-                item in
-                Text(item.Message)
             }
         }
         .padding()
@@ -55,7 +40,6 @@ struct ContentView: View
     {
         guard !Message.isEmpty else
         {
-            print("Nothing to send")
             return
         }
         Connector.SendText(Message)

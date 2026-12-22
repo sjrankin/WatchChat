@@ -11,43 +11,11 @@ struct ContentView: View
 {
     @State var Message: String = ""
     let Connector: WatchConnector
-    @State var Connected: Bool = false
-    @State var EnableMessageUI: Bool = false
-    @State var ConnectMessage: String = "Tap Connect to start"
     
     var body: some View
     {
         VStack(alignment: .leading)
         {
-            HStack
-            {
-                Button("Connect")
-                {
-                    //Look for iOS instance to connect to
-                    if !Connected
-                    {
-                        if !Connector.CounterpartInstalled
-                        {
-                            EnableMessageUI = false
-                            ConnectMessage = "No Watch App found"
-                            let _ = print("No counterpart app on watch")
-                        }
-                        else
-                        {
-                            let _ = print("CV: \(ObjectIdentifier(Connector))")
-                            EnableMessageUI = true
-                            let _ = print("Counterpart app available")
-                        }
-                    }
-                }
-                .buttonStyle(.glassProminent)
-                Spacer()
-                if !ConnectMessage.isEmpty
-                {
-                    Text(ConnectMessage)
-                }
-            }
-            .padding()
             HStack
             {
                 TextField("Enter message", text: $Message)
@@ -67,7 +35,6 @@ struct ContentView: View
                         Message = ""
                     }
                 }
-                .disabled(!EnableMessageUI)
                 .frame(width: 200)
                 .padding(.trailing)
                 Button("Send")
@@ -86,7 +53,6 @@ struct ContentView: View
                         Message = ""
                     }
                 }
-                .disabled(!EnableMessageUI)
                 Spacer()
             }
             .padding(.horizontal)
