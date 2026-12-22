@@ -8,10 +8,13 @@
 import SwiftUI
 
 @main
-struct WatchChatApp: App {
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
+struct WatchChatApp: App
+{
+    var body: some Scene
+    {
+        WindowGroup
+        {
+            ContentView(Connector: WatchConnector.Shared)
         }
     }
 }
