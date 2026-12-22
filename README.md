@@ -12,3 +12,7 @@ The project has two targets:
 2. watchOS
 
 The iOS app is only present to provide a source of messages to send to the Watch, and a sink for messages sent by the Watch. The watchOS app is where I tested things and learned new things. One thing I learned was default watchOS list items are quite large (to provide enough space for tapping. In the app, tapping is ignored, so I reduced the height.
+
+Image (of an instance running on a Watch, observed via the DeviceHub) of WatchChat running, with text sent by the compnaion app running on an iPhone.
+
+<img src="Images/WatchChat.png" alt="View of a Watch running WatchChat (via the DeviceHub)." width="256">
