@@ -10,7 +10,6 @@ import SwiftUI
 struct ContentView: View
 {
     let Connector: PhoneConnector
-    @State var SendMe: String = ""
     
     var body: some View
     {
@@ -21,13 +20,13 @@ struct ContentView: View
                 item in
                 HStack
                 {
-                    if !item.IsRemote
+                    if item.MessageSource != .Remote
                     {
                         Spacer()
                     }
                     Text(item.Message)
                         .foregroundStyle(item.FGColor)
-                    if item.IsRemote
+                    if item.MessageSource == .Remote
                     {
                         Spacer()
                     }
@@ -36,8 +35,7 @@ struct ContentView: View
             .environment(\.defaultMinListRowHeight, 24)
             TextFieldLink(prompt: Text("Message"))
             {
-                Label(SendMe.isEmpty ? "Message" : SendMe,
-                      systemImage: "square.and.pencil")
+                Label("Message", systemImage: "square.and.pencil")
             } onSubmit:
             {
                 SubmittedText in
@@ -54,7 +52,6 @@ struct ContentView: View
             return
         }
         Connector.SendText(Message)
-        SendMe = ""
     }
 }
 

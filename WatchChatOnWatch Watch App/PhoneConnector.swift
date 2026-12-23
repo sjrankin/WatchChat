@@ -35,7 +35,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text.", IsRemote: false)
+                self.InternalMessage("Error extracting text.")
             }
             return
         }
@@ -46,15 +46,27 @@ import SwiftUI
         }
     }
     
+    nonisolated func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: (any Error)?)
+    {
+        if let Message = error?.localizedDescription
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Transfer error: \(Message)")
+            }
+        }
+    }
+    
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any],
-                 replyHandler: @escaping ([String: Any]) -> Void)
+                             replyHandler: @escaping ([String: Any]) -> Void)
     {
         guard let text = message[Constants.TextKey] as? String else
         {
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text.", IsRemote: false)
+                self.InternalMessage("Error extracting text.")
             }
             return
         }
@@ -75,7 +87,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text.", IsRemote: false)
+                self.InternalMessage("Error extracting text.")
             }
             return
         }
@@ -93,7 +105,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text.", IsRemote: false)
+                self.InternalMessage("Error extracting text.")
             }
             return
         }
@@ -113,7 +125,7 @@ import SwiftUI
             {
                 @MainActor in
                 InternalMessage("WCSession activation failed: \(error.localizedDescription)",
-                                FGColor: .yellow, IsRemote: false)
+                                FGColor: .yellow)
             }
         }
     }
@@ -122,10 +134,12 @@ import SwiftUI
     
     func SendText(_ text: String)
     {
+        InternalMessage(text)
+        
         let session = WCSession.default
         guard session.activationState == .activated else
         {
-            InternalMessage("Session not active", FGColor: .yellow, IsRemote: false)
+            InternalMessage("Session not active", FGColor: .yellow)
             return
         }
         
@@ -143,31 +157,17 @@ import SwiftUI
         {
             session.transferUserInfo(Payload)
         }
-        InternalMessage(text, IsRemote: false)
     }
     
-    @MainActor func InternalMessage(_ Raw: String, FGColor TextColor: Color = .white, IsRemote FromRemote: Bool)
+    @MainActor func InternalMessage(_ Raw: String, FGColor TextColor: Color = .white)
     {
         self.Received.append(TextMessage(Message: Raw, FGColor: TextColor, BGColor: .yellow,
-                                         Internal: true, Primary: false, IsRemote: false))
+                                         Primary: false, MessageSource: .Internal))
     }
     
     @MainActor func HandleMessage(_ Raw: String)
     {
         self.Received.append(TextMessage(Message: Raw, FGColor: .white, BGColor: .black,
-                                         Internal: false, Primary: true, IsRemote: true))
+                                         Primary: true, MessageSource: .Remote))
     }
-}
-
-/// Message structure for received (and internal) messages.
-struct TextMessageX: Identifiable, Equatable
-{
-    /// Required to participate in SwiftUI.
-    let id = UUID()
-    /// Message text.
-    var Message: String
-    /// If `true`, the message is from the companion app. Otherwise, it's from this app.
-    var IsRemote: Bool
-    /// Text color of the message when displayed.
-    var FGColor: Color
 }

@@ -24,10 +24,11 @@ struct ContentView: View
                     do
                     {
                         try Connector.SendMessageToWatch(Message)
+                        Message = ""
                     }
                     catch
                     {
-                        /// An error message was already presented in `SendMessageToWatch`.//                        Connector.InternalMessage("Error sending to Watch", WithColor: .accentColor)
+                        /// An error message was already presented in `SendMessageToWatch`.
                     }
                 }
                 Button("Send")
@@ -35,6 +36,7 @@ struct ContentView: View
                     do
                     {
                         try Connector.SendMessageToWatch(Message)
+                        Message = ""
                     }
                     catch
                     {
@@ -56,7 +58,7 @@ struct ContentView: View
                         SomeMessage in
                         MessageView(MessageText: SomeMessage.Message,
                                     FGColor: SomeMessage.FGColor,
-                                    IsInternal: SomeMessage.Internal,
+                                    IsInternal: SomeMessage.MessageSource != .Remote,
                                     IsPrimary: SomeMessage.Primary)
                         .background(SomeMessage.BGColor)
                         .fixedSize(horizontal: false, vertical: true)

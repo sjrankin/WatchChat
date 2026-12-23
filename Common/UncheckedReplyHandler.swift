@@ -7,7 +7,8 @@
 
 import Foundation
 
-/// Needed to be able to call a reply handler in a WCSession when the delegate is nonisolated and in a Task.
+/// Needed to be able to call a reply handler in a WCSession when the delegate is
+/// nonisolated and in a Task.
 nonisolated struct UncheckedReplyHandler: @unchecked Sendable
 {
     let reply: ([String: Any]) -> Void

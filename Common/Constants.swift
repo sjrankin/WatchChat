@@ -9,10 +9,12 @@ import Foundation
 
 class Constants
 {
-    /// Key in the dictionary used to transfer messages that points to the actual message.
+    /// Key in the dictionary used to transfer messages that points to the
+    /// actual message.
     nonisolated static let TextKey = "text"
     
-    /// Key in the dictionary used to transfer messages that points to status data.
+    /// Key in the dictionary used to transfer messages that points to
+    /// status data.
     nonisolated static let StatusKey = "status"
     
     /// Status value for received messages.
