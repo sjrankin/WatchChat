@@ -18,3 +18,6 @@ The iOS app is only present to provide a source of messages to send to the Watch
 Image (of an instance running on a Watch, observed via the DeviceHub) of WatchChat running, with text sent by the companion app running on an iPhone.
 
 <img src="Images/WatchChat.png" alt="View of a Watch running WatchChat (via the DeviceHub)." width="256">
+
+## Code Review
+I used Claude for reviewing the code and made extensive changes based on feedback. However, no code was AI generated.
