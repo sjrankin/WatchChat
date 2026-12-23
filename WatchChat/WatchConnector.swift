@@ -25,55 +25,107 @@ import SwiftUI
         }
     }
     
-    func session(_ session: WCSession, activationDidCompleteWith: WCSessionActivationState,
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
                  error: Error?)
     {
+        let State = activationState
+        let ErrorMessage = error?.localizedDescription
+        
+        Task
+        {
+            @MainActor in
+            if let ErrorMessage
+            {
+                self.InternalMessage("Activation error: \(ErrorMessage)", WithBGColor: .red)
+            }
+            else
+            {
+                self.InternalMessage("Session activated: \(State.rawValue)", WithBGColor: .green)
+            }
+        }
     }
     
-    func sessionDidBecomeInactive(_ session: WCSession)
+    nonisolated func sessionDidBecomeInactive(_ session: WCSession)
     {
     }
     
-    func sessionDidDeactivate(_ session: WCSession)
+    nonisolated func sessionDidDeactivate(_ session: WCSession)
     {
         WCSession.default.activate()
     }
     
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any])
     {
+        guard let text = message[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text from Watch", WithBGColor: .yellow)
+            }
+            return
+        }
         Task
         {
             @MainActor in
-            self.HandleMessage(message)
+            self.HandleMessage(text)
         }
     }
     
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any],
                  replyHandler: @escaping ([String: Any]) -> Void)
     {
+        guard let text = message[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text from watch", WithBGColor: .yellow)
+            }
+            return
+        }
+        let WrappedReply = UncheckedReplyHandler(reply: replyHandler)
         Task
         {
             @MainActor in
-            self.HandleMessage(message)
-            replyHandler(["status": "received"])
+            self.HandleMessage(text)
+            WrappedReply.reply([Constants.StatusKey: Constants.ReceivedStatus])
         }
     }
     
     nonisolated func session(_ session: WCSession, didReceiveUserInfo UserInfo: [String: Any] = [:])
     {
+        guard let text = UserInfo[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text from watch", WithBGColor: .yellow)
+            }
+            return
+        }
         Task
         {
             @MainActor in
-            self.HandleMessage(UserInfo)
+            self.HandleMessage(text)
         }
     }
     
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext Context: [String: Any])
     {
+        guard let text = Context[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text from watch", WithBGColor: .yellow)
+            }
+            return
+        }
         Task
         {
             @MainActor in
-            self.HandleMessage(Context)
+            self.HandleMessage(text)
         }
     }
     
@@ -122,19 +174,16 @@ import SwiftUI
     }
     
     /// Handle a received message.
-    /// - Parameter Raw: Raw data from the sender (in the form of a `String:Any` dictionary).
-    func HandleMessage(_ Raw: [String: Any])
+    /// - Parameter Raw: Message from the remote instance.
+    func HandleMessage(_ Raw: String)
     {
-        if let message = Raw[Constants.TextKey] as? String
+        DispatchQueue.main.async
         {
-            DispatchQueue.main.async
-            {
-                self.Received.append(TextMessage(Message: message,
-                                                 FGColor: .black,
-                                                 BGColor: Color.white,
-                                                 Internal: false,
-                                                 Primary: true))
-            }
+            self.Received.append(TextMessage(Message: Raw,
+                                             FGColor: .black,
+                                             BGColor: Color.white,
+                                             Internal: false,
+                                             Primary: true))
         }
     }
     

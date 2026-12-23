@@ -29,35 +29,92 @@ import SwiftUI
     
     // MARK: - Delegate methods
     
-    func session(_ session: WCSession, didReceiveMessage message: [String: Any])
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any])
     {
-        HandleMessage(message)
+        guard let text = message[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text.", IsRemote: false)
+            }
+            return
+        }
+        Task
+        {
+            @MainActor in
+            self.HandleMessage(text)
+        }
     }
     
-    func session(_ session: WCSession, didReceiveMessage message: [String: Any],
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any],
                  replyHandler: @escaping ([String: Any]) -> Void)
     {
-        HandleMessage(message)
-        replyHandler([Constants.StatusKey: Constants.ReceivedStatus])
+        guard let text = message[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text.", IsRemote: false)
+            }
+            return
+        }
+        let WrappedReply = UncheckedReplyHandler(reply: replyHandler)
+        Task
+        {
+            @MainActor in
+            self.HandleMessage(text)
+            WrappedReply.reply([Constants.StatusKey: Constants.ReceivedStatus])
+        }
     }
     
-    func session(_ session: WCSession, didReceiveUserInfo UserInfo: [String: Any] = [:])
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo UserInfo: [String: Any] = [:])
     {
-        HandleMessage(UserInfo)
+        guard let text = UserInfo[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text.", IsRemote: false)
+            }
+            return
+        }
+        Task
+        {
+            @MainActor in
+            self.HandleMessage(text)
+        }
     }
     
-    func session(_ session: WCSession, didReceiveApplicationContext Context: [String: Any])
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext Context: [String: Any])
     {
-        HandleMessage(Context)
+        guard let text = Context[Constants.TextKey] as? String else
+        {
+            Task
+            {
+                @MainActor in
+                self.InternalMessage("Error extracting text.", IsRemote: false)
+            }
+            return
+        }
+        Task
+        {
+            @MainActor in
+            self.HandleMessage(text)
+        }
     }
     
-    func session(_ session: WCSession, activationDidCompleteWith State: WCSessionActivationState,
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith State: WCSessionActivationState,
                  error: Error?)
     {
         if let error
         {
-            InternalMessage("WCSession activation failed: \(error.localizedDescription)",
-                            FGColor: .yellow, IsRemote: false)
+            Task
+            {
+                @MainActor in
+                InternalMessage("WCSession activation failed: \(error.localizedDescription)",
+                                FGColor: .yellow, IsRemote: false)
+            }
         }
     }
     
@@ -100,14 +157,11 @@ import SwiftUI
         }
     }
     
-    func HandleMessage(_ Raw: [String: Any])
+    func HandleMessage(_ Raw: String)
     {
-        if let message = Raw[Constants.TextKey] as? String
+        DispatchQueue.main.async
         {
-            DispatchQueue.main.async
-            {
-                self.Received.append(TextMessage(Message: message, IsRemote: true, FGColor: .white))
-            }
+            self.Received.append(TextMessage(Message: Raw, IsRemote: true, FGColor: .white))
         }
     }
 }
