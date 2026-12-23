@@ -11,6 +11,21 @@
     ],
   },
   "files": [
+    {
+      "kind": "folder",
+      "path": "Common",
+      "target-membership": [
+        "WatchChat",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "WatchChatOnWatch Watch App",
+          "inclusions": [
+            "Constants.swift",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "WatchChat", "target-membership": [ "WatchChat" ] },
     { "kind": "folder", "path": "WatchChatOnWatch Watch App", "target-membership": [ "WatchChatOnWatch Watch App" ] },
     {

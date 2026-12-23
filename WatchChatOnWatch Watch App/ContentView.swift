@@ -19,7 +19,19 @@ struct ContentView: View
             List(Connector.Received.reversed())
             {
                 item in
-                Text(item.Message)
+                HStack
+                {
+                    if !item.IsRemote
+                    {
+                        Spacer()
+                    }
+                    Text(item.Message)
+                        .foregroundColor(item.FGColor)
+                    if item.IsRemote
+                    {
+                        Spacer()
+                    }
+                }
             }
             .environment(\.defaultMinListRowHeight, 24)
             TextFieldLink(prompt: Text("Message"))
