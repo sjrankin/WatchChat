@@ -19,8 +19,3 @@ class Constants
     nonisolated static let ReceivedStatus = "received"
 }
 
-/// Needed to be able to call a reply handler in a WCSession when the delegate is nonisolated and in a Task.
-nonisolated struct UncheckedReplyHandler: @unchecked Sendable
-{
-    let reply: ([String: Any]) -> Void
-}

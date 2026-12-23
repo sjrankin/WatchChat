@@ -36,11 +36,12 @@ import SwiftUI
             @MainActor in
             if let ErrorMessage
             {
-                self.InternalMessage("Activation error: \(ErrorMessage)", WithBGColor: .red)
+                self.SystemMessage("Activation error: \(ErrorMessage)", WithBGColor: .red)
             }
             else
             {
-                self.InternalMessage("Session activated: \(State.rawValue)", WithBGColor: .green)
+                self.SystemMessage(State == .activated ? "Session activated" : "Session not activated",
+                                   WithBGColor: State == .activated ? .green : .yellow)
             }
         }
     }
@@ -61,7 +62,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text from Watch", WithBGColor: .yellow)
+                self.SystemMessage("Error extracting text from Watch", WithBGColor: .yellow)
             }
             return
         }
@@ -80,7 +81,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text from watch", WithBGColor: .yellow)
+                self.SystemMessage("Error extracting text from watch", WithBGColor: .yellow)
             }
             return
         }
@@ -89,6 +90,7 @@ import SwiftUI
         {
             @MainActor in
             self.HandleMessage(text)
+            // The reply isn't currently used but it will be in the future.
             WrappedReply.reply([Constants.StatusKey: Constants.ReceivedStatus])
         }
     }
@@ -100,7 +102,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text from watch", WithBGColor: .yellow)
+                self.SystemMessage("Error extracting text from watch", WithBGColor: .yellow)
             }
             return
         }
@@ -118,7 +120,7 @@ import SwiftUI
             Task
             {
                 @MainActor in
-                self.InternalMessage("Error extracting text from watch", WithBGColor: .yellow)
+                self.SystemMessage("Error extracting text from watch", WithBGColor: .yellow)
             }
             return
         }
@@ -141,15 +143,19 @@ import SwiftUI
     
     func SendMessageToWatch(_ Message: String) throws
     {
-        guard WCSession.default.activationState == .activated else
-        {
-            InternalMessage("Session not active. Message not sent.", WithFGColor: .black, WithBGColor: .yellow)
-            throw WatchErrors.NotActivated
-        }
         if Message.count < 1
         {
-            InternalMessage("Empty message - nothing sent.", WithFGColor: .black, WithBGColor: .yellow)
+            SystemMessage("Empty message - nothing sent.", WithFGColor: .black, WithBGColor: .yellow)
             throw WatchErrors.EmptySourceMessage
+        }
+        
+        // Display the message so the user knows what he said.
+        SystemMessage(Message, WithBGColor: Color(uiColor: .lightGray), IsPrimary: true)
+        
+        guard WCSession.default.activationState == .activated else
+        {
+            SystemMessage("Session not active. Message not sent.", WithFGColor: .black, WithBGColor: .yellow)
+            throw WatchErrors.NotActivated
         }
         
         let Payload = [Constants.TextKey: Message]
@@ -159,18 +165,16 @@ import SwiftUI
             // Send message immediately - the Watch app is running in the foreground.
             WCSession.default.sendMessage(Payload, replyHandler: nil)
             {
-                _ in
+                @Sendable _ in
                 WCSession.default.transferUserInfo(Payload)
             }
         }
         else
         {
             // Send message which will be queued on the Watch app.
-            InternalMessage("Queueing message on watch.", WithBGColor: Color(uiColor: .lightGray))
+            SystemMessage("Queueing message on watch.", WithBGColor: Color(uiColor: .lightGray))
             WCSession.default.transferUserInfo(Payload)
         }
-        // Display the message so the user knows what he said.
-        InternalMessage(Message, WithBGColor: Color(uiColor: .lightGray), IsPrimary: true)
     }
     
     /// Handle a received message.
@@ -183,19 +187,23 @@ import SwiftUI
                                              FGColor: .black,
                                              BGColor: Color.white,
                                              Internal: false,
-                                             Primary: true))
+                                             Primary: true,
+                                             IsRemote: true))
         }
     }
     
-    func InternalMessage(_ Raw: String, WithFGColor: Color = .black,
-                         WithBGColor: Color, IsPrimary: Bool = false,
-                         MarkAsInternal: Bool = true)
+    func SystemMessage(_ Raw: String, WithFGColor: Color = .black,
+                       WithBGColor: Color, IsPrimary: Bool = false,
+                       MarkAsInternal: Bool = true)
     {
         DispatchQueue.main.async
         {
-            self.Received.append(TextMessage(Message: Raw, FGColor: WithFGColor,
-                                             BGColor: WithBGColor, Internal: MarkAsInternal,
-                                             Primary: true))
+            self.Received.append(TextMessage(Message: Raw,
+                                             FGColor: WithFGColor,
+                                             BGColor: WithBGColor,
+                                             Internal: MarkAsInternal,
+                                             Primary: IsPrimary,
+                                             IsRemote: false))
         }
     }
 }
@@ -206,19 +214,3 @@ enum WatchErrors: Error
     case EmptySourceMessage
 }
 
-/// Holds a text message or other string to display to the user.
-struct TextMessage: Identifiable, Equatable
-{
-    /// Needed to particpate in SwiftUI.
-    let id = UUID()
-    /// The text to display.
-    var Message: String
-    /// Foregrund color.
-    var FGColor: Color
-    /// Background color of the text.
-    var BGColor: Color
-    /// If `true`, the message is an internal messge generated by the code. Otherwise, the message is generated by the user.
-    var Internal: Bool
-    /// Indicates whether the message should be bold or not.
-    var Primary: Bool
-}

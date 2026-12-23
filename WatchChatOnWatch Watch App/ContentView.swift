@@ -26,7 +26,7 @@ struct ContentView: View
                         Spacer()
                     }
                     Text(item.Message)
-                        .foregroundColor(item.FGColor)
+                        .foregroundStyle(item.FGColor)
                     if item.IsRemote
                     {
                         Spacer()
@@ -41,7 +41,6 @@ struct ContentView: View
             } onSubmit:
             {
                 SubmittedText in
-                SendMe = SubmittedText
                 SendTextToElsewhere(SubmittedText)
             }
         }

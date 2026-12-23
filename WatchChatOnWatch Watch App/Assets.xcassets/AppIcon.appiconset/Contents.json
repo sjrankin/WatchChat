@@ -1,7 +1,6 @@
 {
   "images" : [
     {
-      "filename" : "BLESenderIcons-watchOS-Default-1024a@1x.png",
       "idiom" : "universal",
       "platform" : "watchos",
       "size" : "1024x1024"

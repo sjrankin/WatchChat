@@ -14,7 +14,6 @@ import SwiftUI
 {
     static let Shared = PhoneConnector()
     var Received = [TextMessage]()
-    var MostRecentError: String? = nil
     
     private override init()
     {
@@ -64,6 +63,7 @@ import SwiftUI
         {
             @MainActor in
             self.HandleMessage(text)
+            // The reply isn't used by the receiver but it will be in the future.
             WrappedReply.reply([Constants.StatusKey: Constants.ReceivedStatus])
         }
     }
@@ -129,17 +129,14 @@ import SwiftUI
             return
         }
         
-        let Payload: [String: Any] = [Constants.TextKey: text]
+        let Payload: [String: String] = [Constants.TextKey: text]
         
         if session.isReachable
         {
             session.sendMessage(Payload, replyHandler: nil)
             {
-                error in
-                DispatchQueue.main.async
-                {
-                    self.MostRecentError = error.localizedDescription
-                }
+                @Sendable _ in
+                WCSession.default.transferUserInfo(Payload)
             }
         }
         else
@@ -149,25 +146,21 @@ import SwiftUI
         InternalMessage(text, IsRemote: false)
     }
     
-    func InternalMessage(_ Raw: String, FGColor TextColor: Color = .white, IsRemote FromRemote: Bool)
+    @MainActor func InternalMessage(_ Raw: String, FGColor TextColor: Color = .white, IsRemote FromRemote: Bool)
     {
-        DispatchQueue.main.async
-        {
-            self.Received.append(TextMessage(Message: Raw, IsRemote: FromRemote, FGColor: TextColor))
-        }
+        self.Received.append(TextMessage(Message: Raw, FGColor: TextColor, BGColor: .yellow,
+                                         Internal: true, Primary: false, IsRemote: false))
     }
     
-    func HandleMessage(_ Raw: String)
+    @MainActor func HandleMessage(_ Raw: String)
     {
-        DispatchQueue.main.async
-        {
-            self.Received.append(TextMessage(Message: Raw, IsRemote: true, FGColor: .white))
-        }
+        self.Received.append(TextMessage(Message: Raw, FGColor: .white, BGColor: .black,
+                                         Internal: false, Primary: true, IsRemote: true))
     }
 }
 
 /// Message structure for received (and internal) messages.
-struct TextMessage: Identifiable, Equatable
+struct TextMessageX: Identifiable, Equatable
 {
     /// Required to participate in SwiftUI.
     let id = UUID()

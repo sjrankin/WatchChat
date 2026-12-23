@@ -22,6 +22,8 @@
           "target": "WatchChatOnWatch Watch App",
           "inclusions": [
             "Constants.swift",
+            "TextMessage.swift",
+            "UncheckedReplyHandler.swift",
           ],
         },
       ],

@@ -29,7 +29,6 @@ struct ContentView: View
                     {
                         /// An error message was already presented in `SendMessageToWatch`.//                        Connector.InternalMessage("Error sending to Watch", WithColor: .accentColor)
                     }
-                    Message = ""
                 }
                 Button("Send")
                 {
@@ -41,7 +40,6 @@ struct ContentView: View
                     {
                         /// An error message was already presented in `SendMessageToWatch`.
                     }
-                    Message = ""
                 }
                 .buttonStyle(.glassProminent)
                 Spacer()
@@ -69,33 +67,6 @@ struct ContentView: View
             .border(Color.secondary)
             .padding()
             Spacer()
-        }
-    }
-    
-    func SendMessage(_ Message: String)
-    {
-        guard !Message.isEmpty else
-        {
-            Connector.InternalMessage("Nothing to send.", WithBGColor: .yellow)
-            return
-        }
-        do
-        {
-            try Connector.SendMessageToWatch(Message)
-        }
-        catch WatchErrors.NotActivated
-        {
-            Connector.InternalMessage("Watch connector not activated", WithBGColor: .yellow)
-        }
-        catch WatchErrors.EmptySourceMessage
-        {
-            // This catch will probably never be called since empty messages
-            // are handled in the guard at the start of the function.
-            Connector.InternalMessage("Empty messages not allowed", WithBGColor: .yellow)
-        }
-        catch
-        {
-            Connector.InternalMessage("Unexpected error: \(error)", WithBGColor: .yellow)
         }
     }
 }
